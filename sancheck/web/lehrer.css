@@ -1,0 +1,136 @@
+/* Lehrer-Oberfläche (Beamer + Verwaltung) – Aussehen aus dem Klick-Dummy. */
+body { padding: 0 0 48px }
+.kopf { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 24px; background: var(--flaeche); border-bottom: 1px solid var(--linie); position: sticky; top: 0; z-index: 5 }
+.marke { font-family: var(--titel); font-weight: 700; font-size: 1.25rem }
+.reiter { display: flex; gap: 4px; flex-wrap: wrap }
+.reiter button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 12px; color: var(--leise) }
+.reiter button[aria-current] { border-bottom-color: var(--akzent); color: var(--text); font-weight: 600 }
+.kopf-rechts { display: flex; gap: 12px; align-items: center }
+.seite { max-width: 1180px; margin: 24px auto 0; padding: 0 24px; display: grid; gap: 24px }
+.ansicht { display: grid; gap: 20px; min-width: 0 }
+
+/* Beamer */
+.beamer { background: var(--tafel); color: var(--tafel-text); border-radius: 14px; padding: 22px 24px; display: grid; gap: 18px; min-width: 0 }
+.beamer-kopf { display: flex; gap: 18px; justify-content: space-between; flex-wrap: wrap; align-items: center }
+.beitritt { display: flex; gap: 14px; align-items: center }
+.qr { width: 92px; height: 92px; background: #fff; border-radius: 6px; padding: 6px; flex: none }
+.qr svg { width: 100%; height: 100%; display: block }
+.startseite { display: grid; gap: 18px; text-align: center }
+.start-titel { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: .02em }
+.start-unter { margin: -8px 0 0; opacity: .8 }
+.start-qrs { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap }
+.start-karte { display: grid; gap: 12px; justify-items: center; background: rgba(255,255,255,.06); border-radius: 14px; padding: 20px; width: min(100%, 340px) }
+.qr.gross { width: min(260px, 100%); height: auto; aspect-ratio: 1; padding: 12px; border-radius: 10px }
+.start-text { display: grid; gap: 2px; justify-items: center }
+.start-text b { font-family: var(--titel); font-size: 1.3rem }
+.start-text span:not(.schritt) { font-family: var(--titel); font-size: 1.15rem; font-variant-numeric: tabular-nums }
+.start-text small { opacity: .8 }
+.start-steuer { justify-content: center }
+.satzwahl { display: flex; gap: 8px; align-items: center; font-size: .9rem }
+.satzwahl select { background: rgba(255,255,255,.08); color: var(--tafel-text); border-color: rgba(255,255,255,.3); max-width: 320px }
+.satzwahl select option { color: #1A2233; background: #fff }
+.hinweis-hell { font-size: .82rem; opacity: .75 }
+.fragenteil { display: grid; gap: 18px }
+.beitritte { display: flex; gap: 22px; flex-wrap: wrap }
+.code-klein { font-family: var(--titel); font-size: 1.1rem; display: block; font-variant-numeric: tabular-nums }
+.schritt { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--akzent); color: var(--akzent-text); font-weight: 700; font-size: .8rem; margin-bottom: 4px }
+.beitritt small { display: block; opacity: .75; font-size: .8rem }
+.zaehler { text-align: right; font-variant-numeric: tabular-nums }
+.zaehler b { font-family: var(--titel); font-size: 2rem; display: block; line-height: 1 }
+.frage-nr { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7 }
+.frage { font-family: var(--titel); font-size: clamp(1.3rem, 2.6vw, 2rem); margin: 4px 0 0 }
+.balken { display: grid; gap: 12px }
+.balken .zeile { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; gap: 4px 12px; align-items: start; border-radius: 8px; padding: 6px 8px }
+.balken .buchst { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: .85rem }
+.balken .name { font-size: clamp(.9rem, 1.3vw, 1.05rem); line-height: 1.35 }
+.balken .spur { grid-column: 2; position: relative; height: 10px; background: rgba(255,255,255,.1); border-radius: 5px; overflow: hidden }
+.balken .fuell { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; transition: width .5s ease }
+.balken .wert { grid-row: 1 / span 2; grid-column: 3; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+.balken .wert small { display: block; font-weight: 400; opacity: .7 }
+.balken .zeile.richtig { background: rgba(61,190,133,.16); box-shadow: inset 3px 0 0 #3DBE85 }
+.balken .zeile.falsch { opacity: .6 }
+.balken .marke-richtig { font-size: .78rem; font-weight: 700; color: #8FE3BA; margin-left: 6px; white-space: nowrap }
+.ergebnis-zeile { font-size: .9rem; opacity: .9 }
+.verdeckt { padding: 28px; border: 2px dashed rgba(255,255,255,.25); border-radius: 10px; text-align: center; opacity: .85 }
+.steuer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px }
+.steuer button { background: transparent; color: var(--tafel-text); border-color: rgba(255,255,255,.3) }
+.steuer button.haupt { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text) }
+.steuer .rechts { margin-left: auto }
+.beamer .fehler { color: #FFB3A6 }
+.status { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: rgba(61,190,133,.2); color: #8FE3BA }
+.status.zu { background: rgba(255,255,255,.12); color: #CDD3DE }
+@media (prefers-reduced-motion: reduce) { .balken .fuell { transition: none } }
+
+/* Vollbild für den Beamer: nur die Tafel, größer */
+body.vollbild { padding: 0; background: var(--tafel) }
+body.vollbild .kopf, body.vollbild .ansicht:not(#v-beamer) { display: none !important }
+body.vollbild .seite { max-width: none; margin: 0; padding: 0 }
+body.vollbild .beamer { border-radius: 0; min-height: 100vh; padding: 3vh 4vw; align-content: start; font-size: clamp(15px, 1.25vw, 24px) }
+body.vollbild .qr.gross { width: min(34vh, 100%) }
+body.vollbild .start-karte { width: min(100%, 44vh) }
+body.vollbild .frage { font-size: clamp(1.6rem, 3vw, 3rem) }
+body.vollbild .balken .name { font-size: clamp(1rem, 1.7vw, 1.6rem) }
+body.vollbild .balken .spur { height: 14px }
+body.vollbild .balken .zeile { grid-template-columns: 2.2em minmax(0, 1fr) 6em }
+body.vollbild .balken .buchst { width: 1.9em; height: 1.9em; font-size: 1em }
+
+/* Karten, Formulare */
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 18px 20px; min-width: 0 }
+.einst { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px }
+.einst label { display: grid; gap: 4px; font-size: .85rem; color: var(--leise) }
+.einst label.haken-zeile { display: flex; gap: 8px; align-items: center; align-self: end; padding-bottom: 10px; color: var(--text) }
+.feld { display: grid; gap: 4px; font-size: .85rem; color: var(--leise) }
+.feld select, .feld input, .feld textarea { color: var(--text); font-size: .95rem }
+.knopfreihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.knopfreihe.ende { align-self: end }
+.haken-zeile { display: flex; gap: 6px; align-items: center; font-size: .88rem }
+.ausw-kopf { display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; align-items: end }
+.ausw-knoepfe { display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+.blatt-rahmen { overflow-x: auto; background: var(--bg); border-radius: 10px; padding: 16px }
+/* Druckblatt: immer schwarz auf weiß, wie auf Papier */
+.blatt { background: #fff; color: #1a1a1a; width: 100%; max-width: 760px; margin: 0 auto; padding: 36px 40px; box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 12.5px; line-height: 1.45 }
+.blatt h3 { font-size: 22px; margin: 0 } .blatt .meta { color: #555; margin: 4px 0 18px; display: flex; gap: 18px; flex-wrap: wrap }
+.blatt .gesamt { display: flex; gap: 22px; flex-wrap: wrap; border: 1px solid #ccc; border-radius: 6px; padding: 10px 14px; margin-bottom: 18px }
+.blatt .gesamt b { display: block; font-size: 18px; font-family: var(--titel) }
+.blatt .bf { border-top: 1px solid #ddd; padding: 12px 0; break-inside: avoid }
+.blatt .bf h4 { margin: 0 0 4px; font-size: 13.5px; font-family: var(--schrift) }
+.blatt .bf .zahl { color: #555; margin-bottom: 6px }
+.blatt table { font-size: 12px; width: 100%; border-collapse: collapse } .blatt td { border-bottom: 1px solid #eee; padding: 4px 6px; color: #1a1a1a }
+.blatt td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 80px }
+.blatt tr.ok td { font-weight: 600 } .blatt .okm { color: #17794c; white-space: nowrap }
+.blatt .leer { color: #777; font-style: italic }
+
+.satz-kopf { display: flex; gap: 12px; align-items: end; justify-content: space-between; flex-wrap: wrap }
+.satz-kopf select { min-width: 260px }
+.fragenliste { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none }
+.fragenliste li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 8px }
+.fragenliste li.aktiv { border-color: var(--akzent); box-shadow: inset 4px 0 0 var(--akzent) }
+.fragenliste .nr { font-family: var(--titel); color: var(--leise); text-align: center; font-size: .9rem }
+.fragenliste .aw { font-size: .82rem; color: var(--leise) }
+.fragenliste .knopfreihe button { padding: 6px 10px }
+.neu { display: grid; gap: 10px }
+.zeile2 { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px }
+@media (max-width: 640px) { .zeile2 { grid-template-columns: 1fr } }
+.neu .antworten { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px }
+.neu .aw-feld { display: flex; gap: 8px; align-items: center }
+.neu .aw-feld input:not([type]) { flex: 1; min-width: 0 }
+.neu .aw-feld .b { font-weight: 700; color: var(--leise); width: 1.2em }
+.neu .aw-feld label { font-size: .82rem; color: var(--leise); display: flex; gap: 4px; align-items: center; white-space: nowrap }
+table { width: 100%; border-collapse: collapse; font-size: .9rem }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linie); vertical-align: top }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--leise); font-weight: 600 }
+.tab-wrap { overflow-x: auto }
+dialog { border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: var(--text); max-width: 460px; width: calc(100% - 32px) }
+dialog::backdrop { background: rgba(10,15,25,.5) }
+.dialog { display: grid; gap: 14px }
+.dialog .ende { justify-content: flex-end }
+
+/* Drucken: nur das Druckblatt */
+@media print {
+  @page { size: A4; margin: 14mm }
+  body { background: #fff !important; padding: 0 }
+  .kopf, .werkzeuge, .ansicht:not(#v-auswertung) { display: none !important }
+  .seite, #v-auswertung { display: block !important; margin: 0; padding: 0; max-width: none; border: none; background: #fff }
+  .blatt-rahmen { padding: 0; background: #fff; overflow: visible }
+  .blatt { box-shadow: none; padding: 0; max-width: none }
+}

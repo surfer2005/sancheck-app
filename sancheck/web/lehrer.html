@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANcheck</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/lehrer.css">
+</head>
+<body>
+<header class="kopf" id="kopf">
+  <div class="marke">SANcheck</div>
+  <nav class="reiter" aria-label="Bereiche">
+    <button data-ansicht="beamer" aria-current="page">Beamer</button>
+    <button data-ansicht="fragen">Fragen</button>
+    <button data-ansicht="sitzungen">Frühere Umfragen</button>
+    <button data-ansicht="einstellungen">Einstellungen</button>
+  </nav>
+  <div class="kopf-rechts">
+    <span class="hinweis">Vollbild: Taste F · zurück: Esc</span>
+    <button id="thema" title="Hell oder dunkel">Hell/Dunkel</button>
+  </div>
+</header>
+
+<main class="seite">
+  <!-- Beamer -->
+  <section id="v-beamer" class="ansicht">
+    <div class="beamer" id="beamer" aria-label="Beamer">
+      <div class="startseite" id="startseite">
+        <h2 class="start-titel">SANcheck</h2>
+        <p class="start-unter">Mitmachen in zwei Schritten — ohne Anmeldung</p>
+        <div class="start-qrs">
+          <div class="start-karte">
+            <div class="qr gross" id="qr-wlan-gross" aria-label="QR-Code für das WLAN"></div>
+            <div class="start-text"><span class="schritt">1</span><b>Ins WLAN</b><span id="s-ssid"></span><small id="s-kennwort"></small></div>
+          </div>
+          <div class="start-karte">
+            <div class="qr gross" id="qr-gross" aria-label="QR-Code zur Umfrage"></div>
+            <div class="start-text"><span class="schritt">2</span><b>Zur Umfrage</b><span id="s-adresse"></span><small>oder Adresse im Browser eintippen</small></div>
+          </div>
+        </div>
+        <div class="steuer start-steuer">
+          <label class="satzwahl" id="satzwahl-zeile">Fragensatz <select id="satzwahl"></select></label>
+          <button id="starten" class="haupt">Umfrage starten ›</button>
+          <button id="zur-frage" class="haupt" hidden>Zurück zur Frage ›</button>
+          <span class="rechts hinweis-hell" id="start-hinweis">Die Lehrkraft startet, sobald alle drin sind. <b id="s-verbunden"></b></span>
+        </div>
+        <p class="fehler" id="start-fehler" hidden></p>
+      </div>
+
+      <div class="fragenteil" id="fragenteil" hidden>
+        <div class="beamer-kopf">
+          <div class="beitritte">
+            <div class="beitritt">
+              <div class="qr" id="qr-wlan" aria-label="QR-Code für das WLAN"></div>
+              <div><span class="schritt">1</span><small>WLAN verbinden</small><span class="code-klein" id="b-ssid"></span><small id="b-kennwort"></small></div>
+            </div>
+            <div class="beitritt">
+              <div class="qr" id="qr" aria-label="QR-Code zur Umfrage"></div>
+              <div><span class="schritt">2</span><small>Umfrage öffnen</small><span class="code-klein" id="adresse"></span><small>oder Adresse eintippen</small></div>
+            </div>
+          </div>
+          <div class="zaehler"><b id="anzahl">0</b><span id="anzahl-text"></span></div>
+        </div>
+        <div>
+          <div class="frage-nr" id="frage-nr"></div>
+          <p class="frage" id="frage"></p>
+        </div>
+        <div class="balken" id="balken" aria-live="polite"></div>
+        <div class="ergebnis-zeile" id="ergebnis-zeile" hidden></div>
+        <div class="steuer">
+          <button id="zurueck" aria-label="Vorige Frage">‹ Zurück</button>
+          <button id="weiter" class="haupt" aria-label="Nächste Frage">Nächste Frage ›</button>
+          <button id="zeigen">Ergebnis verbergen</button>
+          <button id="loesung">Lösung zeigen</button>
+          <button id="schliessen">Abstimmung schließen</button>
+          <button id="startseite-knopf">QR-Codes zeigen</button>
+          <button id="beenden">Umfrage beenden</button>
+          <span class="status rechts" id="status">Abstimmung offen</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auswertung (nach „Umfrage beenden“ oder aus „Frühere Umfragen“) -->
+  <section id="v-auswertung" class="ansicht karte" hidden>
+    <div class="ausw-kopf werkzeuge">
+      <div>
+        <h2>Auswertung</h2>
+        <p class="unter">Anonym, ohne Namen. Die einzelnen Stimmen sind gelöscht, gespeichert sind nur die Zählungen je Antwort.</p>
+      </div>
+      <div class="ausw-knoepfe">
+        <label class="haken-zeile" for="a-alle"><input type="checkbox" id="a-alle"> auch Fragen ohne Antworten</label>
+        <button id="drucken">Drucken</button>
+        <button id="pdf" class="haupt">Als PDF speichern</button>
+        <button id="neue-umfrage">Zur Startseite</button>
+      </div>
+    </div>
+    <p class="fehler werkzeuge" id="ausw-meldung" hidden></p>
+    <div class="blatt-rahmen"><div class="blatt" id="blatt"></div></div>
+  </section>
+
+  <!-- Fragen -->
+  <section id="v-fragen" class="ansicht" hidden>
+    <div class="karte">
+      <div class="satz-kopf">
+        <label class="feld">Fragensatz <select id="f-satz"></select></label>
+        <div class="knopfreihe">
+          <button id="f-satz-neu">Neuer Fragensatz</button>
+          <button id="f-satz-umbenennen">Umbenennen</button>
+          <button id="f-export">Exportieren (JSON)</button>
+          <button id="f-import">Importieren (JSON)</button>
+          <input type="file" id="f-import-datei" accept=".json,application/json" hidden>
+          <button id="f-satz-loeschen" class="gefahr">Fragensatz löschen</button>
+        </div>
+      </div>
+      <p class="unter" id="f-satz-info"></p>
+      <p class="fehler" id="f-meldung" hidden></p>
+      <ul class="fragenliste" id="f-liste"></ul>
+    </div>
+    <form class="karte neu" id="f-form">
+      <h3 id="f-form-titel">Neue Frage</h3>
+      <div class="zeile2">
+        <label class="feld schmal">Nummer <input id="f-nr" maxlength="20" placeholder="z. B. 1.1"></label>
+        <label class="feld breit">Frage <textarea id="f-text" rows="2" maxlength="500" placeholder="Frage, z. B. „Was gehört zur Atemkontrolle?“"></textarea></label>
+      </div>
+      <div class="antworten" id="f-antworten"></div>
+      <div class="knopfreihe">
+        <button type="button" id="f-mehr">+ Antwort</button>
+        <button type="submit" class="haupt" id="f-speichern">Frage hinzufügen</button>
+        <button type="button" id="f-abbrechen" hidden>Abbrechen</button>
+        <span class="fehler" id="f-fehler" hidden></span>
+      </div>
+      <p class="hinweis">2 bis 6 Antworten. Mehrere Antworten können richtig sein; die Schüler kreuzen alle an, die sie für richtig halten.</p>
+    </form>
+  </section>
+
+  <!-- Frühere Umfragen -->
+  <section id="v-sitzungen" class="ansicht karte" hidden>
+    <h2>Frühere Umfragen</h2>
+    <p class="unter">Gespeichert sind nur die Zählungen je Antwort, keine einzelnen Stimmen und keine Namen.</p>
+    <div class="tab-wrap">
+      <table>
+        <thead><tr><th>Datum</th><th>Fragensatz</th><th>Teilnehmer</th><th>Fragen beantwortet</th><th>vollständig richtig</th><th></th></tr></thead>
+        <tbody id="s-liste"></tbody>
+      </table>
+    </div>
+    <p class="hinweis" id="s-leer" hidden>Noch keine beendete Umfrage.</p>
+  </section>
+
+  <!-- Einstellungen -->
+  <section id="v-einstellungen" class="ansicht karte" hidden>
+    <h2>Einstellungen</h2>
+    <p class="unter">Name und Kennwort des WLANs am Access Point. Beides steht im WLAN-QR-Code, das Handy verbindet sich nach dem Scannen selbst.</p>
+    <form class="einst" id="einst">
+      <label for="e-ssid">WLAN-Name (SSID)<input id="e-ssid" maxlength="32" autocomplete="off"></label>
+      <label for="e-kennwort">WLAN-Kennwort<input id="e-kennwort" maxlength="63" autocomplete="new-password"></label>
+      <label for="e-zeigen" class="haken-zeile"><input type="checkbox" id="e-zeigen"> Kennwort zusätzlich als Text am Beamer zeigen</label>
+      <label for="e-ip">Adresse des MacBooks für die Handys<select id="e-ip"></select></label>
+      <label for="e-port">Port<input id="e-port" inputmode="numeric" maxlength="5"></label>
+      <div class="knopfreihe ende"><button type="submit" class="haupt">Speichern</button><button type="button" id="e-neu-suchen">Adressen neu suchen</button></div>
+    </form>
+    <p class="fehler" id="e-fehler" hidden></p>
+    <p class="danke" id="e-ok" hidden></p>
+    <p class="hinweis">Das Kennwort muss dasselbe sein wie am Access Point eingestellt (8 bis 63 Zeichen). Leer lassen nur, wenn das WLAN offen ist. Ein neuer Port gilt nach dem nächsten Start der App.</p>
+    <p class="hinweis" id="e-version"></p>
+  </section>
+</main>
+
+<dialog id="rueckfrage">
+  <form method="dialog" class="dialog">
+    <p id="rueckfrage-text"></p>
+    <input id="rueckfrage-eingabe" hidden maxlength="120">
+    <div class="knopfreihe ende"><button value="nein">Abbrechen</button><button value="ja" class="haupt" id="rueckfrage-ja">OK</button></div>
+  </form>
+</dialog>
+<script src="/static/lehrer.js"></script>
+</body>
+</html>

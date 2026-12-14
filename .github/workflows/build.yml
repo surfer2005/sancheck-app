@@ -1,0 +1,64 @@
+name: Mac-App bauen
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest        # Apple Silicon (M1–M4)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abhängigkeiten
+        run: pip install -r requirements.txt pytest
+      - name: Tests
+        run: python -m pytest -q tests
+      - name: Lasttest (60 Handys, ohne Fenster)
+        run: python werkzeuge/last_test.py --handys 60 --fragen 3
+      - name: App bauen
+        run: |
+          pyinstaller --noconfirm --windowed --name "SANcheck" --osx-bundle-identifier de.drk.sancheck \
+            --add-data "sancheck/web:sancheck/web" --add-data "sancheck/fragen.json:sancheck" \
+            --hidden-import PySide6.QtWebEngineWidgets --hidden-import PySide6.QtWebEngineCore --hidden-import PySide6.QtPrintSupport \
+            start.py
+          # Seiten, Schriften und Startfragen müssen im Paket sein
+          find "dist/SANcheck.app" -path "*sancheck/web/lehrer.html" | grep -q .
+          find "dist/SANcheck.app" -path "*sancheck/web/schriften/inter-latin-400-normal.woff2" | grep -q .
+          find "dist/SANcheck.app" -path "*sancheck/fragen.json" | grep -q .
+          VERSION=$(python -c "import sancheck; print(sancheck.__version__)")
+          plutil -replace CFBundleShortVersionString -string "$VERSION" "dist/SANcheck.app/Contents/Info.plist"
+          plutil -insert NSLocalNetworkUsageDescription -string "SANcheck stellt im WLAN des Unterrichtsraums die Umfrage für die Handys bereit." "dist/SANcheck.app/Contents/Info.plist"
+          codesign --force --deep --sign - "dist/SANcheck.app"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+      - name: Selbsttest der gebauten App (Fenster, Webserver, Seite)
+        run: |
+          set +e
+          ( "dist/SANcheck.app/Contents/MacOS/SANcheck" --selbsttest --port 18555 --daten "$RUNNER_TEMP/selbsttest" > selbsttest.log 2>&1; echo $? > selbsttest.code ) &
+          for i in $(seq 1 120); do [ -f selbsttest.code ] && break; sleep 1; done
+          cat selbsttest.log | tail -30
+          test -f selbsttest.code && test "$(cat selbsttest.code)" = "0"
+      - name: Pakete (zip und dmg)
+        run: |
+          ditto -c -k --keepParent "dist/SANcheck.app" "SANcheck-macOS-${VERSION}.zip"
+          mkdir dmg && cp -R "dist/SANcheck.app" dmg/ && ln -s /Applications dmg/Programme
+          hdiutil create -volname "SANcheck" -srcfolder dmg -ov -format UDZO "SANcheck-macOS-${VERSION}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SANcheck-macOS
+          path: SANcheck-macOS-*.*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            SANcheck-macOS-*.zip
+            SANcheck-macOS-*.dmg
+          body: |
+            SANcheck ${{ env.VERSION }} für Mac (Apple Silicon M1–M4).
+            DMG öffnen und „SANcheck“ in den Ordner Programme ziehen (oder die ZIP entpacken).
+            Beim ersten Öffnen: Rechtsklick auf SANcheck → Öffnen (die App ist nicht bei Apple beglaubigt).
+            Fragt macOS, ob SANcheck eingehende Verbindungen annehmen darf: „Erlauben“ – sonst erreichen die Handys den Mac nicht.

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SANcheck</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body { min-height: 100vh; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)) }
+.handy-bild { max-width: 560px; margin: 0 auto; display: grid; align-content: start; gap: 14px }
+.handy-kopf { display: flex; justify-content: space-between; font-size: .78rem; color: var(--leise) }
+.marke { font-family: var(--titel); font-weight: 700; color: var(--text) }
+.q { font-family: var(--titel); font-size: 1.25rem; line-height: 1.35 }
+.wahl { display: grid; gap: 8px }
+.wahl button { text-align: left; padding: 12px 14px; display: flex; gap: 10px; align-items: center; border-width: 2px; line-height: 1.35 }
+.wahl button[aria-pressed="true"] { border-color: var(--akzent); font-weight: 600 }
+.wahl button .haken { width: 20px; height: 20px; border: 2px solid var(--linie); border-radius: 4px; flex: none; display: grid; place-items: center; font-size: .8rem; font-weight: 700 }
+.wahl button[aria-pressed="true"] .haken { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text) }
+.wahl button .buchst { font-weight: 700; color: var(--leise); width: 1.1em; flex: none }
+.senden { padding: 14px; font-size: 1.05rem }
+.warten { display: grid; gap: 12px; text-align: center; padding-top: 18vh }
+.warten .gross { font-family: var(--titel); font-size: 2.2rem; font-weight: 700 }
+.zu { background: color-mix(in srgb, var(--leise) 14%, var(--flaeche)); border-radius: 10px; padding: 10px 12px; font-size: .9rem }
+.punkte::after { content: "…"; animation: punkte 1.4s steps(4) infinite }
+@keyframes punkte { 0% { content: "" } 25% { content: "." } 50% { content: ".." } 75% { content: "…" } }
+@media (prefers-reduced-motion: reduce) { .punkte::after { animation: none } }
+</style>
+</head>
+<body>
+<main class="handy-bild" id="handy" aria-live="polite">
+  <div class="warten"><div class="gross">SANcheck</div><p class="hinweis">Verbinde<span class="punkte"></span></p></div>
+</main>
+<script>
+'use strict'
+const BUCHST = 'ABCDEF'
+const $ = (id) => document.getElementById(id)
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+
+// Jedes Handy bekommt eine zufällige Kennung (keine Namen). crypto.randomUUID gibt es ohne https nicht, getRandomValues schon.
+function neueKennung() {
+  const b = new Uint8Array(16)
+  crypto.getRandomValues(b)
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+}
+function cookieKennung() { const m = document.cookie.match(/(?:^|;\s*)sancheck=([A-Za-z0-9_-]{8,64})/); return m ? m[1] : null }
+let kennung = null
+try { kennung = localStorage.getItem('sancheck_kennung') } catch {}
+if (!kennung || !/^[A-Za-z0-9_-]{8,64}$/.test(kennung)) kennung = cookieKennung() || neueKennung()
+try { localStorage.setItem('sancheck_kennung', kennung) } catch {}
+document.cookie = `sancheck=${kennung}; max-age=31536000; path=/; SameSite=Lax`
+
+let zustand = null       // letzter Stand vom Mac
+let entwurf = []          // Kreuze, noch nicht abgeschickt
+let entwurfFuer = null    // „Sitzung/Frage“, zu der der Entwurf gehört
+let sendet = false, meldung = null, verbunden = false
+
+const gleich = (a, b) => !!a && !!b && a.length === b.length && a.every((x) => b.includes(x))
+
+function zeichnen() {
+  const h = $('handy'); h.replaceChildren()
+  const kopf = el('div', 'handy-kopf')
+  kopf.append(el('span', 'marke', 'SANcheck'), el('span', null, verbunden ? 'ohne Anmeldung' : 'Verbindung wird gesucht …'))
+  h.append(kopf)
+  const z = zustand
+  if (!z || z.phase === 'warten') {
+    const w = el('div', 'warten')
+    w.append(el('div', 'gross', 'Gleich geht es los'), el('p', 'hinweis', 'Die Lehrkraft startet die Umfrage. Diese Seite bleibt offen und zeigt dann die erste Frage.'))
+    h.append(w); return
+  }
+  if (z.phase === 'ende') {
+    const w = el('div', 'warten')
+    w.append(el('div', 'gross', 'Danke fürs Mitmachen!'), el('p', 'hinweis', 'Die Umfrage ist beendet. Deine Antworten wurden anonym gezählt.'))
+    h.append(w); return
+  }
+  const schluessel = z.sitzung + '/' + z.idx
+  if (entwurfFuer !== schluessel) { entwurfFuer = schluessel; entwurf = z.meine ? [...z.meine] : []; meldung = null }
+  h.append(el('div', 'hinweis', `Frage ${z.nr || z.idx + 1} · ${z.idx + 1} von ${z.anzahl} · alle richtigen ankreuzen`), el('div', 'q', z.text))
+  if (!z.offen) {
+    h.append(el('div', 'zu', 'Die Abstimmung ist geschlossen. Schau nach vorne.'))
+    if (z.meine) h.append(el('div', 'hinweis', 'Deine Antwort: ' + z.meine.map((k) => BUCHST[k]).join(', ')))
+    return
+  }
+  const w = el('div', 'wahl')
+  z.antworten.forEach((a, i) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(entwurf.includes(i)))
+    b.append(el('span', 'haken', entwurf.includes(i) ? '✓' : ''), el('span', 'buchst', BUCHST[i]), el('span', null, a))
+    b.onclick = () => { entwurf = entwurf.includes(i) ? entwurf.filter((x) => x !== i) : [...entwurf, i].sort((x, y) => x - y); meldung = null; zeichnen() }
+    w.append(b)
+  })
+  h.append(w)
+  const senden = el('button', 'haupt senden', sendet ? 'Wird gesendet …' : z.meine ? 'Antwort ändern' : 'Antwort abschicken')
+  senden.disabled = sendet || !entwurf.length || gleich(z.meine, entwurf)
+  senden.onclick = abschicken
+  h.append(senden)
+  if (meldung) h.append(el('div', 'fehler', meldung))
+  else if (z.meine) h.append(el('div', 'danke', 'Danke, deine Antwort ist angekommen. Du kannst sie ändern, solange die Frage offen ist.'))
+}
+
+async function abschicken() {
+  const z = zustand
+  if (!z || sendet) return
+  sendet = true; meldung = null; zeichnen()
+  try {
+    const r = await fetch('/api/antwort', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ k: kennung, sitzung: z.sitzung, idx: z.idx, auswahl: entwurf }) })
+    const d = await r.json()
+    if (!r.ok) meldung = d.fehler || 'Das hat nicht geklappt.'
+    else if (zustand && zustand.sitzung === z.sitzung && zustand.idx === z.idx) zustand.meine = d.meine
+  } catch { meldung = 'Keine Verbindung zum Mac. Bist du im WLAN „SANcheck“?' }
+  sendet = false
+  if (meldung) holen()
+  zeichnen()
+}
+
+function uebernehmen(d) { zustand = d; verbunden = true; if (!sendet) zeichnen() }
+
+async function holen() {
+  try {
+    const r = await fetch('/api/zustand?k=' + encodeURIComponent(kennung), { cache: 'no-store' })
+    if (r.ok) uebernehmen(await r.json())
+  } catch { verbunden = false; zeichnen() }
+}
+
+// Live über Server-Sent Events, Rückfall: alle 2 s abfragen
+let zuletztEreignis = 0
+function ereignisse() {
+  if (!window.EventSource) return
+  const q = new EventSource('/api/ereignisse?k=' + encodeURIComponent(kennung))
+  q.addEventListener('zustand', (e) => { zuletztEreignis = Date.now(); try { uebernehmen(JSON.parse(e.data)) } catch {} })
+  q.addEventListener('lebt', () => { zuletztEreignis = Date.now() })
+  q.onopen = () => { zuletztEreignis = Date.now(); holen() }
+  q.onerror = () => { verbunden = false }
+  quelle = q
+}
+let quelle = null
+// Rückfall: steht der Ereignisstrom nicht (oder kam 35 s nichts), alle 2 s abfragen
+setInterval(() => { if (!quelle || quelle.readyState !== 1 || Date.now() - zuletztEreignis > 35000) holen() }, 2000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) holen() })
+holen()
+ereignisse()
+</script>
+</body>
+</html>

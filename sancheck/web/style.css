@@ -1,0 +1,37 @@
+/* SANcheck – gemeinsames Aussehen (aus dem abgestimmten Klick-Dummy). Schriften liegen lokal bei, kein Internet nötig. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/static/schriften/inter-latin-400-normal.woff2") format("woff2") }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("/static/schriften/inter-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/static/schriften/inter-latin-600-normal.woff2") format("woff2") }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("/static/schriften/inter-latin-700-normal.woff2") format("woff2") }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("/static/schriften/space-grotesk-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("/static/schriften/space-grotesk-latin-700-normal.woff2") format("woff2") }
+
+:root {
+  --bg: #F2F4F7; --flaeche: #FFFFFF; --tafel: #16233A; --tafel-text: #F4F6FA; --text: #1A2233; --leise: #5B6577; --linie: #D9DEE7;
+  --akzent: #E8553E; --akzent-text: #FFFFFF; --gut: #1F8A5B;
+  --a1: #E8553E; --a2: #2F6FDB; --a3: #E2A40B; --a4: #1F9E8A; --a5: #8C5BD6; --a6: #C2477F;
+  --schrift: "Inter", system-ui, sans-serif; --titel: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E131C; --flaeche: #171E2B; --tafel: #0A0F18; --tafel-text: #EEF1F7; --text: #E6EAF2; --leise: #9AA4B6; --linie: #2A3345;
+  --akzent: #F26B55; --akzent-text: #1A0F0C; --gut: #3DBE85; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E131C; --flaeche: #171E2B; --tafel: #0A0F18; --tafel-text: #EEF1F7; --text: #E6EAF2; --leise: #9AA4B6; --linie: #2A3345;
+  --akzent: #F26B55; --akzent-text: #1A0F0C; --gut: #3DBE85; color-scheme: dark }
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--schrift) }
+h1, h2, h3 { font-family: var(--titel); text-wrap: balance; margin: 0 }
+h1 { font-size: 1.9rem } h2 { font-size: 1.3rem } h3 { font-size: 1.02rem }
+.unter { color: var(--leise); margin: 6px 0 0; max-width: 68ch }
+.hinweis { font-size: .82rem; color: var(--leise) }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); padding: 8px 14px }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px }
+button.haupt { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); font-weight: 600 }
+button.gefahr { color: var(--akzent); border-color: var(--akzent) }
+button:disabled { opacity: .45; cursor: default }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--linie); border-radius: 8px; background: var(--bg); color: var(--text) }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--akzent) }
+.fehler { color: var(--akzent); font-size: .85rem }
+.danke { background: color-mix(in srgb, var(--gut) 14%, var(--flaeche)); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .9rem }
+[hidden] { display: none !important }
