@@ -5,6 +5,7 @@ import re
 import shutil
 import socket
 import subprocess
+import time
 
 
 def _aus_befehl() -> list:
@@ -60,23 +61,25 @@ def rang(ip: str) -> int:
     return 5
 
 
-def adressen() -> list:
-    """Liste [{ip, schnittstelle}] aller IPv4-Adressen außer 127.x, beste zuerst."""
+_zwischen = {"zeit": 0.0, "liste": []}
+
+
+def adressen(frisch: bool = False) -> list:
+    """Liste [{ip, schnittstelle}] aller IPv4-Adressen außer 127.x, beste zuerst (10 s zwischengespeichert)."""
+    if not frisch and time.monotonic() - _zwischen["zeit"] < 10:
+        return list(_zwischen["liste"])
     gesehen = {}
     for ip, schnitt in _aus_befehl():
         gesehen.setdefault(ip, schnitt)
     udp = _ueber_udp()
     if udp:
         gesehen.setdefault(udp, "")
-    try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            gesehen.setdefault(info[4][0], "")
-    except OSError:
-        pass
+    # Bewusst kein getaddrinfo(gethostname()): das hängt auf dem Mac teils Sekunden an der mDNS-Auflösung.
     liste = [{"ip": ip, "schnittstelle": s} for ip, s in gesehen.items()
              if not ipaddress.ip_address(ip).is_loopback]
     liste.sort(key=lambda x: (rang(x["ip"]), x["ip"]))
-    return liste
+    _zwischen.update(zeit=time.monotonic(), liste=liste)
+    return list(liste)
 
 
 def beste_adresse(einstellung: str = "auto") -> str:

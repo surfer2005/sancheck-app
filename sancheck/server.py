@@ -403,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "einstellungen": e,
                                "neustart": e["port"] != srv.server_address[1]})
         if methode == "GET" and pfad == "/api/lehrer/adressen":
-            return self._json(netz.adressen())
+            return self._json(netz.adressen(frisch=True))
 
         # Fenster der Mac-App (Vollbild, Drucken, PDF)
         if methode == "POST" and pfad == "/api/lehrer/fenster":
